@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="伊利股份 2025 年度财报排雷报告 — Sakura Chroma HTML presentation">
+  <title>伊利股份财报排雷｜Sakura Chroma</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23F1E6CB'/%3E%3Cpath d='M32 7 38 26 57 32 38 38 32 57 26 38 7 32 26 26Z' fill='%23E5392A'/%3E%3C/svg%3E">
+  <style>
+    /* === SAKURA CHROMA THEME TOKENS === */
+    :root {
+      --paper: #F1E6CB;
+      --paper-dk: #E5D6B0;
+      --ink: #3A2516;
+      --red: #E5392A;
+      --pink: #E54489;
+      --orange: #F09131;
+      --yellow: #F0BC2A;
+      --green: #3D9F47;
+      --blue: #3F8BC4;
+      --muted: rgba(58, 37, 22, 0.62);
+      --line: rgba(58, 37, 22, 0.28);
+      --stage-bg: #21150e;
+      --slide-bg: var(--paper);
+      --font-display: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Microsoft YaHei', sans-serif;
+      --font-body: 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif;
+      --font-mono: Consolas, 'Microsoft YaHei', monospace;
+      --ease-print: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* === GLOBAL RESET === */
+    * { box-sizing: border-box; }
+    h1, h2, h3, p, ul, ol { margin: 0; }
+    button { font: inherit; }
+
+    /* ===========================================
+       FIXED 16:9 STAGE: MANDATORY BASE STYLES
+       Include this ENTIRE file in every presentation.
+       Slides are authored at 1920×1080 and scaled as a whole.
+       =========================================== */
+
+    /* 1. Lock the browser viewport */
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 2. Full-window deck viewport */
+    .deck-viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 3. Fixed 16:9 design canvas.
+       JavaScript sets transform: translate(...) scale(...). */
+    .deck-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--slide-bg, #fff);
+    }
+
+    /* 4. Slides stack inside the fixed stage.
+       Content must be laid out at 1920×1080, not reflowed per device. */
+    .slide {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 1;
+    }
+
+    /* 5. Keep media inside authored slide bounds */
+    img,
+    video,
+    canvas,
+    svg {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    /* 6. Presentation chrome stays outside the slide design system */
+    .deck-controls {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        z-index: 1000;
+    }
+
+    /* 7. Print one fixed-size slide per page */
+    @media print {
+        html,
+        body {
+            width: 1920px;
+            height: auto;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-viewport {
+            position: static;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-stage {
+            position: static;
+            width: auto;
+            height: auto;
+            transform: none !important;
+            background: none;
+        }
+
+        .slide {
+            position: relative;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            width: 1920px;
+            height: 1080px;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .slide:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .deck-controls {
+            display: none !important;
+        }
+    }
+
+    /* 8. Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.2s !important;
+        }
+    }
+
+    /* === SLIDE PAPER AND FRAME SYSTEM === */
+    .slide {
+      color: var(--ink);
+      font-family: var(--font-body);
+      transition: opacity 280ms ease;
+      isolation: isolate;
+    }
+    .slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: radial-gradient(circle at 1px 1px, rgba(58,37,22,0.55) 1px, transparent 1.6px);
+      background-size: 4px 4px;
+      mix-blend-mode: multiply;
+    }
+    .frame {
+      position: absolute;
+      inset: 64px 72px 84px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    .topbar {
+      min-height: 100px;
+      padding-bottom: 20px;
+      border-bottom: 3px solid var(--ink);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 36px;
+    }
+    .topbar h2 {
+      font-family: var(--font-display);
+      font-size: 74px;
+      line-height: 0.9;
+      font-weight: 900;
+      letter-spacing: -0.022em;
+    }
+    .topbar em, .display em { color: var(--red); font-style: normal; }
+    .eyebrow {
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .mono { font-family: var(--font-mono); }
+    .page-number {
+      position: absolute;
+      right: 44px;
+      bottom: 28px;
+      z-index: 20;
+      font: 500 16px/1 var(--font-mono);
+      letter-spacing: 0.08em;
+    }
+    .source-note {
+      position: absolute;
+      left: 72px;
+      bottom: 26px;
+      z-index: 20;
+      font: 500 13px/1.25 var(--font-mono);
+      color: var(--muted);
+    }
+
+    /* === DISTINCTIVE SAKURA CHROMA DECORATION === */
+    .petals {
+      position: absolute;
+      width: 330px;
+      height: 250px;
+      z-index: 4;
+    }
+    .petal {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 2px solid rgba(58,37,22,0.18);
+    }
+    .petal:nth-child(1) { left: 0; top: 50px; background: var(--pink); }
+    .petal:nth-child(2) { left: 88px; top: 0; background: var(--orange); }
+    .petal:nth-child(3) { left: 165px; top: 72px; background: var(--yellow); }
+    .petal:nth-child(4) { left: 80px; top: 105px; background: var(--green); }
+    .petal:nth-child(5) { left: 185px; top: 16px; width: 112px; height: 112px; background: var(--blue); }
+    .ribbons {
+      position: absolute;
+      width: 2300px;
+      height: 320px;
+      z-index: 2;
+      transform: rotate(-20deg);
+      transform-origin: center;
+    }
+    .ribbons span { position: absolute; left: 0; width: 100%; height: 48px; }
+    .ribbons span:nth-child(1) { top: 0; background: var(--pink); }
+    .ribbons span:nth-child(2) { top: 54px; background: var(--orange); }
+    .ribbons span:nth-child(3) { top: 108px; background: var(--yellow); }
+    .ribbons span:nth-child(4) { top: 162px; background: var(--green); }
+    .ribbons span:nth-child(5) { top: 216px; background: var(--blue); }
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px 14px;
+      background: var(--red);
+      color: var(--paper);
+      font-family: var(--font-display);
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transform: rotate(-3deg);
+    }
+    .seal {
+      width: 142px;
+      height: 142px;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: var(--paper);
+      font: 900 34px/0.86 var(--font-display);
+      text-align: center;
+      letter-spacing: -0.01em;
+      clip-path: polygon(50% 0%,56% 20%,69% 4%,69% 25%,85% 10%,80% 31%,96% 25%,85% 41%,100% 50%,80% 56%,96% 69%,75% 69%,90% 85%,69% 80%,75% 96%,59% 85%,50% 100%,44% 80%,31% 96%,31% 75%,15% 90%,20% 69%,4% 75%,15% 59%,0% 50%,20% 44%,4% 31%,25% 31%,10% 15%,31% 20%,25% 4%,41% 15%);
+    }
+
+    /* === REVEAL ANIMATIONS === */
+    .reveal, .reveal-left, .reveal-scale {
+      opacity: 0;
+      transition: opacity 620ms var(--ease-print), transform 620ms var(--ease-print);
+    }
+    .reveal { transform: translateY(28px); }
+    .reveal-left { transform: translateX(-42px); }
+    .reveal-scale { transform: scale(0.92) rotate(-2deg); }
+    .slide.visible .reveal,
+    .slide.visible .reveal-left,
+    .slide.visible .reveal-scale { opacity: 1; transform: none; }
+    .d1 { transition-delay: 90ms; }
+    .d2 { transition-delay: 180ms; }
+    .d3 { transition-delay: 270ms; }
+    .d4 { transition-delay: 360ms; }
+    .d5 { transition-delay: 450ms; }
+
+    /* === SHARED CATALOGUE COMPONENTS === */
+    .card {
+      position: relative;
+      border: 2px solid var(--ink);
+      background: rgba(241,230,203,0.96);
+      overflow: hidden;
+    }
+    .card.shadow { box-shadow: 10px 10px 0 var(--ink); }
+    .card-strip { height: 22px; background: var(--red); border-bottom: 2px solid var(--ink); }
+    .card-body { padding: 24px 26px; }
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: 42px;
+      line-height: 0.94;
+      font-weight: 900;
+      letter-spacing: -0.015em;
+    }
+    .card p { margin-top: 14px; font-size: 20px; line-height: 1.45; }
+    .spec-list { margin-top: 22px; border-top: 1px dashed var(--ink); }
+    .spec {
+      min-height: 44px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      font: 500 16px/1.2 var(--font-mono);
+    }
+    .spec strong { font-size: 17px; }
+    .chip {
+      display: inline-block;
+      padding: 6px 12px;
+      color: var(--paper);
+      font: 700 14px/1 var(--font-mono);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .chip.red { background: var(--red); }
+    .chip.pink { background: var(--pink); }
+    .chip.orange { background: var(--orange); }
+    .chip.blue { background: var(--blue); }
+    .chip.green { background: var(--green); }
+    .chip.ink { background: var(--ink); }
+    .hero-number {
+      font-family: var(--font-display);
+      font-size: 220px;
+      line-height: 0.78;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      color: var(--red);
+    }
+    .body-lead { font-size: 26px; line-height: 1.48; font-weight: 600; }
+    .body-copy { font-size: 21px; line-height: 1.55; }
+    .tiny { font: 500 14px/1.35 var(--font-mono); color: var(--muted); }
+    .divider { height: 2px; background: var(--ink); }
+    .checkrow { display: flex; align-items: flex-start; gap: 14px; font-size: 20px; line-height: 1.4; }
+    .checkbox {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      margin-top: 3px;
+      border: 2px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font: 900 18px/1 var(--font-display);
+    }
+    .checkbox.checked { color: var(--paper); background: var(--ink); }
+
+    /* === COVER SLIDE === */
+    .cover .petals { right: 115px; top: 80px; transform: rotate(8deg); }
+    .cover .ribbons { left: -200px; bottom: -40px; }
+    .cover-grid {
+      position: absolute;
+      inset: 68px 78px 66px;
+      z-index: 12;
+      display: grid;
+      grid-template-columns: 1.32fr 0.68fr;
+      grid-template-rows: auto 1fr auto;
+      gap: 26px 54px;
+    }
+    .cover-top {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .brand-lockup {
+      display: inline-block;
+      padding: 13px 22px 16px;
+      background: var(--pink);
+      color: var(--paper);
+      font: 900 56px/0.88 var(--font-display);
+      letter-spacing: -0.018em;
+    }
+    .cover-main { align-self: center; }
+    .cover-kicker { margin-bottom: 18px; font: 700 20px/1 var(--font-mono); letter-spacing: 0.12em; }
+    .cover-title {
+      max-width: 1160px;
+      font-family: var(--font-display);
+      font-size: 154px;
+      line-height: 0.82;
+      font-weight: 900;
+      letter-spacing: -0.028em;
+    }
+    .cover-title span { color: var(--red); }
+    .cover-side {
+      align-self: center;
+      justify-self: end;
+      width: 390px;
+      padding: 30px 32px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 12px 12px 0 var(--ink);
+    }
+    .cover-side h3 { font: 900 54px/0.9 var(--font-display); letter-spacing: -0.018em; }
+    .cover-footer {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 18px;
+      border-top: 3px solid var(--ink);
+      font: 600 17px/1.4 var(--font-mono);
+    }
+
+    /* === VERDICT DASHBOARD === */
+    .verdict-grid { flex: 1; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 44px; min-height: 0; }
+    .score-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 34px 38px;
+      border: 3px solid var(--ink);
+      background: var(--paper-dk);
+    }
+    .score-label { font: 700 18px/1 var(--font-body); letter-spacing: 0.2em; }
+    .score-row { display: flex; align-items: flex-end; gap: 18px; }
+    .score-row .hero-number { font-size: 250px; }
+    .score-row small { padding-bottom: 24px; font: 900 52px/0.9 var(--font-display); }
+    .meter { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; }
+    .meter span { height: 52px; border: 2px solid var(--ink); background: rgba(58,37,22,0.08); }
+    .meter span.on:nth-child(1), .meter span.on:nth-child(2) { background: var(--yellow); }
+    .meter span.on:nth-child(3) { background: var(--orange); }
+    .verdict-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .mini-stat { padding: 24px; border: 2px solid var(--ink); background: var(--paper); }
+    .mini-stat .num { font: 900 96px/0.86 var(--font-display); letter-spacing: -0.025em; }
+    .mini-stat p { margin-top: 10px; font-size: 17px; line-height: 1.35; }
+    .verdict-list { grid-column: 1 / -1; display: grid; gap: 14px; align-content: end; }
+
+    /* === RULE MAP LEDGER === */
+    .ledger { flex: 1; border: 2px solid var(--ink); background: rgba(241,230,203,0.9); }
+    .ledger-row {
+      min-height: 91px;
+      display: grid;
+      grid-template-columns: 100px 1.25fr 1.8fr 130px;
+      align-items: center;
+      gap: 24px;
+      padding: 12px 26px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ledger-row:last-child { border-bottom: 0; }
+    .ledger-row.header { min-height: 54px; border-bottom: 2px solid var(--ink); font: 700 14px/1 var(--font-mono); letter-spacing: 0.08em; }
+    .layer-no { font: 900 54px/0.8 var(--font-display); }
+    .layer-name { font: 900 30px/0.95 var(--font-display); letter-spacing: -0.012em; }
+    .rule-bars { display: flex; align-items: center; gap: 8px; }
+    .rule-bars span { height: 26px; min-width: 22px; border: 1.5px solid var(--ink); }
+    .rule-bars .pass { background: var(--green); }
+    .rule-bars .warn { background: var(--orange); }
+    .rule-bars .fail { background: var(--red); }
+    .rule-bars .skip { background: var(--blue); }
+    .ledger-status { justify-self: end; }
+
+    /* === TRIAD RISK SLIDE === */
+    .triad-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; align-items: stretch; }
+    .triad-card { padding: 32px; border: 3px solid var(--ink); background: var(--paper); position: relative; }
+    .triad-card::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 28px; background: var(--red); border-bottom: 3px solid var(--ink); }
+    .triad-card:nth-child(2)::before { background: var(--pink); }
+    .triad-card:nth-child(3)::before { background: var(--orange); }
+    .triad-card h3 { margin-top: 24px; font: 900 54px/0.9 var(--font-display); }
+    .triad-value { margin-top: 36px; font: 900 116px/0.82 var(--font-display); letter-spacing: -0.03em; color: var(--red); }
+    .triad-base { margin-top: 16px; font: 500 18px/1.4 var(--font-mono); }
+    .triad-arrow { position: absolute; right: -26px; top: 50%; z-index: 4; width: 52px; height: 52px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow); font: 900 34px/1 var(--font-display); }
+
+    /* === COMPARISON AND BAR CHARTS === */
+    .compare-grid { flex: 1; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 42px; min-height: 0; }
+    .statement-box { padding: 38px; border: 3px solid var(--ink); background: var(--paper); box-shadow: 10px 10px 0 var(--ink); }
+    .statement-box h3 { font: 900 62px/0.9 var(--font-display); letter-spacing: -0.02em; }
+    .statement-box .big { margin-top: 28px; font: 900 170px/0.78 var(--font-display); color: var(--red); letter-spacing: -0.035em; }
+    .bar-panel { padding: 34px 36px; border: 2px solid var(--ink); background: var(--paper-dk); display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+    .bar-row { display: grid; grid-template-columns: 210px 1fr 140px; gap: 20px; align-items: center; }
+    .bar-label { font: 700 20px/1.2 var(--font-body); }
+    .bar-track { height: 44px; border: 2px solid var(--ink); background: rgba(58,37,22,0.08); }
+    .bar-fill { height: 100%; border-right: 2px solid var(--ink); background: var(--red); }
+    .bar-row:nth-child(2) .bar-fill { background: var(--blue); }
+    .bar-row:nth-child(3) .bar-fill { background: var(--orange); }
+    .bar-value { font: 700 23px/1 var(--font-mono); text-align: right; }
+
+    /* === CASHFLOW VU METER === */
+    .cash-grid { flex: 1; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 40px; min-height: 0; }
+    .year-columns { display: grid; grid-template-columns: repeat(5,1fr); gap: 22px; align-items: end; padding: 28px 26px; border: 2px solid var(--ink); background: var(--paper-dk); }
+    .year-col { height: 540px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
+    .tiles { height: 410px; display: flex; flex-direction: column-reverse; gap: 8px; }
+    .tile { flex: 1; min-height: 0; border: 1.5px solid var(--ink); background: rgba(58,37,22,0.08); }
+    .tile.on { background: var(--green); }
+    .year-col:nth-child(2) .tile.on { background: var(--pink); }
+    .year-col:nth-child(3) .tile.on { background: var(--blue); }
+    .year-col:nth-child(4) .tile.on { background: var(--orange); }
+    .year-col:nth-child(5) .tile.on { background: var(--yellow); }
+    .year-value { font: 900 42px/0.9 var(--font-display); text-align: center; }
+    .year-label { font: 700 15px/1 var(--font-mono); text-align: center; }
+
+    /* === CATALOGUE CARD GRIDS === */
+    .catalogue-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; min-height: 0; }
+    .catalogue-grid.five { grid-template-columns: repeat(5, 1fr); gap: 18px; }
+    .catalogue-grid.five .card h3 { font-size: 34px; }
+    .catalogue-grid.five .card p { font-size: 17px; }
+    .catalogue-grid.five .card-body { padding: 22px 20px; }
+    .metric-num { margin-top: 26px; font: 900 86px/0.84 var(--font-display); letter-spacing: -0.025em; color: var(--red); }
+    .catalogue-grid .card:nth-child(2) .metric-num { color: var(--blue); }
+    .catalogue-grid .card:nth-child(3) .metric-num { color: var(--orange); }
+    .catalogue-grid .card:nth-child(4) .metric-num { color: var(--green); }
+    .catalogue-grid .card:nth-child(5) .metric-num { color: var(--pink); }
+
+    /* === MANUAL CHECK AND CLOSING === */
+    .manual-body { flex: 1; display: grid; grid-template-columns: 0.72fr 1.28fr; gap: 46px; align-items: center; }
+    .manual-num { font: 900 300px/0.72 var(--font-display); color: var(--blue); letter-spacing: -0.04em; }
+    .manual-card { padding: 42px 46px; border: 3px solid var(--ink); background: var(--paper); box-shadow: 12px 12px 0 var(--ink); }
+    .manual-card h3 { font: 900 64px/0.9 var(--font-display); }
+    .closing .ribbons { right: -330px; top: -60px; transform: rotate(22deg); }
+    .closing .petals { left: 100px; bottom: 60px; transform: rotate(-8deg); }
+    .closing-content { position: absolute; inset: 90px 110px; z-index: 12; display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: center; gap: 76px; }
+    .closing-title { font: 900 142px/0.82 var(--font-display); letter-spacing: -0.03em; }
+    .closing-title em { display: block; color: var(--red); font-style: normal; }
+    .closing-box { padding: 38px; border: 3px solid var(--ink); background: var(--paper); box-shadow: 12px 12px 0 var(--ink); }
+
+    /* === OUTSIDE-STAGE CONTROLS === */
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid rgba(241,230,203,0.28);
+      background: rgba(33,21,14,0.78);
+      color: var(--paper);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      font: 500 12px/1 var(--font-mono);
+      opacity: 0.74;
+      transition: opacity 180ms ease;
+    }
+    .deck-controls:hover { opacity: 1; }
+    .progress-track { width: 120px; height: 5px; background: rgba(241,230,203,0.2); border-radius: 9px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0; background: var(--pink); transition: width 240ms ease; }
+    .edit-hotzone { position: fixed; top: 0; left: 0; width: 82px; height: 82px; z-index: 10000; cursor: pointer; }
+    .edit-toggle {
+      position: fixed; top: 16px; left: 16px; z-index: 10001;
+      width: 46px; height: 46px; border: 2px solid var(--paper); border-radius: 50%;
+      background: var(--ink); color: var(--paper); cursor: pointer;
+      opacity: 0; pointer-events: none; transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+    .edit-toggle.active { background: var(--red); transform: rotate(-8deg); }
+    body.editing [data-editable] { outline: 2px dashed var(--red); outline-offset: 4px; cursor: text; }
+    .edit-status {
+      position: fixed; top: 18px; left: 76px; z-index: 10001; padding: 10px 14px;
+      background: var(--paper); color: var(--ink); border: 2px solid var(--ink);
+      font: 700 12px/1 var(--font-mono); opacity: 0; pointer-events: none; transition: opacity 200ms ease;
+    }
+    body.editing .edit-status { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport" aria-label="伊利股份财报排雷演示">
+    <main class="deck-stage" id="deckStage">
+
+      <!-- === 01 / COVER === -->
+      <section class="slide cover active visible" aria-label="封面">
+        <div class="petals reveal-scale d3" aria-hidden="true"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i></div>
+        <div class="ribbons reveal d4" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="cover-grid">
+          <div class="cover-top reveal d1">
+            <div class="brand-lockup" data-editable>FINANCIAL MINESWEEPER</div>
+            <div class="seal">VOL<br>25</div>
+          </div>
+          <div class="cover-main reveal-left d2">
+            <div class="cover-kicker mono" data-editable>600887.SH / 2025 ANNUAL REPORT / 2026.08.22</div>
+            <h1 class="cover-title display" data-editable>伊利股份<br><span>财报排雷</span></h1>
+          </div>
+          <aside class="cover-side reveal-scale d3">
+            <span class="chip orange">READING DECK</span>
+            <h3 data-editable>中风险<br>17 分</h3>
+            <div class="spec-list">
+              <div class="spec"><span>FAIL</span><strong>02</strong></div>
+              <div class="spec"><span>WARN</span><strong>03</strong></div>
+              <div class="spec"><span>SKIP</span><strong>01</strong></div>
+              <div class="spec"><span>RULES</span><strong>32</strong></div>
+            </div>
+          </aside>
+          <footer class="cover-footer reveal d5">
+            <span data-editable>唐朝《手把手教你读财报》方法论</span>
+            <span data-editable>TUSHARE × 10Y + ANNUAL REPORT PDF</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- === 02 / EXECUTIVE VERDICT === -->
+      <section class="slide" aria-label="总体评估">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>总体<em>评估</em></h2><span class="eyebrow">EXECUTIVE VERDICT</span></header>
+          <div class="verdict-grid">
+            <article class="score-panel reveal-left d2">
+              <div><div class="score-label">RISK SCORE / 100</div><div class="score-row"><span class="hero-number">17</span><small>中风险</small></div></div>
+              <div><div class="meter" aria-label="风险分段"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span></div><p class="tiny" style="margin-top:12px">0–10 低风险 · 11–25 中风险 · 26–45 高风险 · 46+ 极高风险</p></div>
+            </article>
+            <div class="verdict-cards">
+              <article class="mini-stat reveal d2"><span class="chip red">FAIL</span><div class="num">02</div><p data-editable>利润表组合信号与减值占利偏高</p></article>
+              <article class="mini-stat reveal d3"><span class="chip orange">WARN</span><div class="num">03</div><p data-editable>投资现金流、核心利润背离、审计变更</p></article>
+              <article class="mini-stat reveal d4"><span class="chip blue">SKIP</span><div class="num">01</div><p data-editable>同行坏账计提率缺乏同口径数据</p></article>
+              <div class="verdict-list reveal d5">
+                <div class="checkrow"><span class="checkbox checked">×</span><span data-editable>审计意见：标准无保留；2026-04-30 按期披露</span></div>
+                <div class="checkrow"><span class="checkbox checked">×</span><span data-editable>现金底盘仍稳：近 5 年经营现金流均为正</span></div>
+                <div class="checkrow"><span class="checkbox"></span><span data-editable>结论不是“造假”，而是“需重点解释两类利润表信号”</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="source-note">DATA / report.md · 2025 年报 · Tushare</div><div class="page-number">02 / 14</div>
+      </section>
+
+      <!-- === 03 / RULE MAP === -->
+      <section class="slide" aria-label="规则地图">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>32 条<em>规则地图</em></h2><span class="eyebrow">7 LAYERS / 26 PASS</span></header>
+          <div class="ledger reveal d2">
+            <div class="ledger-row header"><span>LAYER</span><span>检查面</span><span>规则结果分布</span><span style="text-align:right">STATUS</span></div>
+            <div class="ledger-row"><span class="layer-no">0</span><span class="layer-name">门槛检查</span><span class="rule-bars"><i class="chip green">PASS 2</i><span class="pass" style="width:180px"></span></span><i class="chip green ledger-status">CLEAR</i></div>
+            <div class="ledger-row"><span class="layer-no">1</span><span class="layer-name">利润表</span><span class="rule-bars"><i class="chip green">PASS 4</i><span class="pass" style="width:250px"></span><i class="chip red">FAIL 2</i><span class="fail" style="width:120px"></span></span><i class="chip red ledger-status">HOT</i></div>
+            <div class="ledger-row"><span class="layer-no">2</span><span class="layer-name">现金流</span><span class="rule-bars"><i class="chip green">PASS 2</i><span class="pass" style="width:180px"></span><i class="chip orange">WARN 1</i><span class="warn" style="width:82px"></span></span><i class="chip orange ledger-status">WATCH</i></div>
+            <div class="ledger-row"><span class="layer-no">3</span><span class="layer-name">资产负债表</span><span class="rule-bars"><i class="chip green">PASS 4</i><span class="pass" style="width:250px"></span><i class="chip blue">SKIP 1</i><span class="skip" style="width:82px"></span></span><i class="chip blue ledger-status">VERIFY</i></div>
+            <div class="ledger-row"><span class="layer-no">4</span><span class="layer-name">交叉验证</span><span class="rule-bars"><i class="chip green">PASS 4</i><span class="pass" style="width:250px"></span><i class="chip orange">WARN 1</i><span class="warn" style="width:82px"></span></span><i class="chip orange ledger-status">WATCH</i></div>
+            <div class="ledger-row"><span class="layer-no">5</span><span class="layer-name">非财务信号</span><span class="rule-bars"><i class="chip green">PASS 8</i><span class="pass" style="width:420px"></span><i class="chip orange">WARN 1</i><span class="warn" style="width:82px"></span></span><i class="chip orange ledger-status">WATCH</i></div>
+            <div class="ledger-row"><span class="layer-no">6</span><span class="layer-name">行业特有风险</span><span class="rule-bars"><i class="chip green">PASS 2</i><span class="pass" style="width:180px"></span></span><i class="chip green ledger-status">CLEAR</i></div>
+          </div>
+        </div>
+        <div class="source-note">判定 / PASS 26 · WARN 3 · FAIL 2 · SKIP 1</div><div class="page-number">03 / 14</div>
+      </section>
+
+      <!-- === 04 / FAIL 1.2 === -->
+      <section class="slide" aria-label="利润表三联信号">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>FAIL 01 / <em>三联信号</em></h2><span class="stamp">RULE 1.2</span></header>
+          <div class="triad-grid">
+            <article class="triad-card reveal d2"><h3 data-editable>毛利率<br>上升</h3><div class="triad-value">+0.697<small style="font-size:38px">pp</small></div><p class="triad-base" data-editable>34.576% vs 33.879%</p><span class="triad-arrow">+</span></article>
+            <article class="triad-card reveal d3"><h3 data-editable>应收增速<br>高于营收</h3><div class="triad-value">3.79<small style="font-size:38px">%</small></div><p class="triad-base" data-editable>营收仅 +0.21% · 增速比约 18×</p><span class="triad-arrow">+</span></article>
+            <article class="triad-card reveal d4"><h3 data-editable>应付账款<br>下降</h3><div class="triad-value">−6.77<small style="font-size:38px">%</small></div><p class="triad-base" data-editable>三项同时满足 → FAIL</p></article>
+          </div>
+          <div class="card shadow reveal d5" style="min-height:100px"><div class="card-body" style="padding:20px 28px"><p class="body-lead" style="margin:0" data-editable>缓释因素：应收账款仅占营收 <strong>2.58%</strong>，规则 3.1 因“小额应收”豁免为 PASS；重点是解释渠道结算变化，而非直接下造假结论。</p></div></div>
+        </div>
+        <div class="source-note">THRESHOLD / 三项同时满足 = FAIL</div><div class="page-number">04 / 14</div>
+      </section>
+
+      <!-- === 05 / FAIL 1.6 === -->
+      <section class="slide" aria-label="减值对利润影响">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>FAIL 02 / <em>减值占利</em></h2><span class="stamp">RULE 1.6</span></header>
+          <div class="compare-grid">
+            <article class="statement-box reveal-left d2"><span class="eyebrow">IMPAIRMENT / PROFIT</span><div class="big">8.64%</div><h3 data-editable>高于 5%<br>失败阈值</h3><p class="body-copy" style="margin-top:24px" data-editable>2025 年资产减值与信用减值合计 9.99 亿元；虽然同比大幅下降，但对归母净利的占比仍高。</p></article>
+            <div class="bar-panel reveal d3">
+              <div class="bar-row"><span class="bar-label">资产减值</span><div class="bar-track"><div class="bar-fill" style="width:73.1%"></div></div><span class="bar-value">7.30 亿</span></div>
+              <div class="bar-row"><span class="bar-label">信用减值</span><div class="bar-track"><div class="bar-fill" style="width:26.9%"></div></div><span class="bar-value">2.68 亿</span></div>
+              <div class="divider"></div>
+              <div class="bar-row"><span class="bar-label">减值合计</span><div class="bar-track"><div class="bar-fill" style="width:86.4%;background:var(--orange)"></div></div><span class="bar-value">9.99 亿</span></div>
+              <div class="bar-row"><span class="bar-label">归母净利</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--ink)"></div></div><span class="bar-value">115.65 亿</span></div>
+              <div class="card" style="margin-top:10px"><div class="card-body"><div class="checkrow"><span class="checkbox checked">×</span><span data-editable>同比 −80.91%，主要因上期商誉减值基数较高</span></div><div class="checkrow" style="margin-top:12px"><span class="checkbox"></span><span data-editable>仍需跟踪存货、商誉及信用资产的后续减值</span></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="source-note">CALC / (7.304 + 2.684) ÷ 115.652 = 8.64%</div><div class="page-number">05 / 14</div>
+      </section>
+
+      <!-- === 06 / WARN 2.1 === -->
+      <section class="slide" aria-label="经营现金流和投资现金流">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>WARN 01 / <em>扩张强度</em></h2><span class="stamp">RULE 2.1</span></header>
+          <div class="cash-grid">
+            <div class="year-columns reveal d2" aria-label="经营现金流对投资现金流绝对值比">
+              <div class="year-col"><div class="tiles"><i class="tile on"></i><i class="tile on"></i><i class="tile on"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i></div><div class="year-value">1.84×</div><div class="year-label">2025</div></div>
+              <div class="year-col"><div class="tiles"><i class="tile on"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i></div><div class="year-value">0.66×</div><div class="year-label">2024</div></div>
+              <div class="year-col"><div class="tiles"><i class="tile on"></i><i class="tile on"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i></div><div class="year-value">1.14×</div><div class="year-label">2023</div></div>
+              <div class="year-col"><div class="tiles"><i class="tile on"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i></div><div class="year-value">0.69×</div><div class="year-label">2022</div></div>
+              <div class="year-col"><div class="tiles"><i class="tile on"></i><i class="tile on"></i><i class="tile on"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i></div><div class="year-value">1.99×</div><div class="year-label">2021</div></div>
+            </div>
+            <aside class="card shadow reveal d3"><div class="card-strip" style="background:var(--orange)"></div><div class="card-body"><span class="chip orange">3 / 5 YEARS</span><h3 style="margin-top:24px" data-editable>投资 CF 绝对值<br>超过经营 CF 的 80%</h3><p data-editable>2024、2023、2022 三年触发；拉长至 10 年为 5 年，但没有持续 4 年以上超过经营现金流，因此判为 WARN 而非 FAIL。</p><div class="spec-list"><div class="spec"><span>2025 CFO</span><strong>143.44 亿</strong></div><div class="spec"><span>2025 ICF</span><strong>−77.96 亿</strong></div><div class="spec"><span>2025 比值</span><strong>1.84×</strong></div></div></div></aside>
+          </div>
+        </div>
+        <div class="source-note">图示 / 经营CF ÷ |投资CF|；低于 1.25× 即触发 80% 条件</div><div class="page-number">06 / 14</div>
+      </section>
+
+      <!-- === 07 / WARN 4.4 === -->
+      <section class="slide" aria-label="核心利润与净利润背离">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>WARN 02 / <em>利润背离</em></h2><span class="stamp">RULE 4.4</span></header>
+          <div class="compare-grid">
+            <article class="statement-box reveal-left d2"><span class="eyebrow">DIVERGENCE</span><div class="big">24.80%</div><h3 data-editable>核心利润<br>高于归母净利</h3><p class="body-copy" style="margin-top:24px" data-editable>差额不等于“虚增利润”；它提示需要把税费、其他收益、减值和营业外项目逐项对桥。</p></article>
+            <div class="bar-panel reveal d3">
+              <div class="bar-row"><span class="bar-label">核心利润</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">144.33 亿</span></div>
+              <div class="bar-row"><span class="bar-label">归母净利</span><div class="bar-track"><div class="bar-fill" style="width:80.13%"></div></div><span class="bar-value">115.65 亿</span></div>
+              <div class="divider"></div>
+              <article class="card"><div class="card-strip" style="background:var(--blue)"></div><div class="card-body"><h3 data-editable>差额 28.68 亿元</h3><div class="spec-list"><div class="spec"><span>核心利润公式</span><strong>收入−成本−销售−管理−财务费用</strong></div><div class="spec"><span>WARN 阈值</span><strong>&gt;20%</strong></div><div class="spec"><span>FAIL 阈值</span><strong>&gt;40%</strong></div></div></div></article>
+            </div>
+          </div>
+        </div>
+        <div class="source-note">CALC / |144.33 − 115.65| ÷ 115.65 = 24.80%</div><div class="page-number">07 / 14</div>
+      </section>
+
+      <!-- === 08 / WARN 5.1 === -->
+      <section class="slide" aria-label="审计机构变更">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>WARN 03 / <em>审计变更</em></h2><span class="stamp">RULE 5.1</span></header>
+          <div class="compare-grid">
+            <article class="card shadow reveal-left d2"><div class="card-strip" style="background:var(--orange)"></div><div class="card-body"><span class="chip orange">ONE CHANGE / 10Y</span><h3 style="margin-top:28px" data-editable>2024 年<br>更换审计机构</h3><p data-editable>2016–2023 年由大华会计师事务所审计；2024–2025 年改由信永中和。近 10 年发生 1 次，按规则判 WARN。</p><div class="spec-list"><div class="spec"><span>2025 意见</span><strong>标准无保留</strong></div><div class="spec"><span>披露日期</span><strong>2026-04-30</strong></div><div class="spec"><span>变更次数</span><strong>1</strong></div></div></div></article>
+            <div class="bar-panel reveal d3" style="justify-content:space-between">
+              <div><div class="eyebrow">AUDIT TENURE / 2016–2025</div><div style="margin-top:28px;display:grid;grid-template-columns:repeat(10,1fr);gap:8px"><span style="height:210px;background:var(--blue);border:2px solid var(--ink)"></span><span style="height:210px;background:var(--blue);border:2px solid var(--ink)"></span><span style="height:210px;background:var(--blue);border:2px solid var(--ink)"></span><span style="height:210px;background:var(--blue);border:2px solid var(--ink)"></span><span style="height:210px;background:var(--blue);border:2px solid var(--ink)"></span><span style="height:210px;background:var(--blue);border:2px solid var(--ink)"></span><span style="height:210px;background:var(--blue);border:2px solid var(--ink)"></span><span style="height:210px;background:var(--blue);border:2px solid var(--ink)"></span><span style="height:210px;background:var(--pink);border:2px solid var(--ink)"></span><span style="height:210px;background:var(--pink);border:2px solid var(--ink)"></span></div><div style="display:grid;grid-template-columns:8fr 2fr;margin-top:14px;font:700 18px/1 var(--font-mono)"><span>大华 / 8 年</span><span style="text-align:right">信永中和 / 2 年</span></div></div>
+              <div class="card"><div class="card-body"><div class="checkrow"><span class="checkbox checked">×</span><span data-editable>换所后连续两年均为标准无保留意见</span></div><div class="checkrow" style="margin-top:14px"><span class="checkbox"></span><span data-editable>后续重点观察关键审计事项及审计费用变化</span></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="source-note">RULE / 更换 1 次 = WARN；更换 2 次及以上 = FAIL</div><div class="page-number">08 / 14</div>
+      </section>
+
+      <!-- === 09 / BALANCE QUALITY === -->
+      <section class="slide" aria-label="资产负债表质量">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>资产端 / <em>多数清洁</em></h2><span class="eyebrow">BALANCE SHEET SIGNALS</span></header>
+          <div class="catalogue-grid five">
+            <article class="card reveal d1"><div class="card-strip" style="background:var(--red)"></div><div class="card-body"><span class="chip red">RECEIVABLES</span><div class="metric-num">2.58%</div><h3 data-editable>应收 / 营收</h3><p data-editable>应收增速虽快，但规模低于 5% 小额豁免线。</p></div></article>
+            <article class="card reveal d2"><div class="card-strip" style="background:var(--blue)"></div><div class="card-body"><span class="chip blue">GOODWILL</span><div class="metric-num">3.99%</div><h3 data-editable>商誉 / 净资产</h3><p data-editable>21.82 亿元，显著低于 20% 关注阈值。</p></div></article>
+            <article class="card reveal d3"><div class="card-strip" style="background:var(--orange)"></div><div class="card-body"><span class="chip orange">OTHER A/R</span><div class="metric-num">0.079%</div><h3 data-editable>其他应收 / 资产</h3><p data-editable>同比 +1.04%，未见关联方资金占用。</p></div></article>
+            <article class="card reveal d4"><div class="card-strip" style="background:var(--green)"></div><div class="card-body"><span class="chip green">CIP</span><div class="metric-num">−54.08%</div><h3 data-editable>在建工程同比</h3><p data-editable>未见“在建工程持续增长而不转固”。</p></div></article>
+            <article class="card reveal d5"><div class="card-strip" style="background:var(--pink)"></div><div class="card-body"><span class="chip pink">DEFERRED</span><div class="metric-num">0.011%</div><h3 data-editable>长期待摊 / 资产</h3><p data-editable>金额很小且同比 −16.12%。</p></div></article>
+          </div>
+        </div>
+        <div class="source-note">PASS / Rules 3.1 · 3.2 · 3.3 · 3.4 · 5.7 · 5.8</div><div class="page-number">09 / 14</div>
+      </section>
+
+      <!-- === 10 / CASH QUALITY === -->
+      <section class="slide" aria-label="现金流质量">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>现金底盘 / <em>仍然稳健</em></h2><span class="eyebrow">CASH CONVERSION</span></header>
+          <div class="catalogue-grid">
+            <article class="card shadow reveal d2"><div class="card-strip" style="background:var(--green)"></div><div class="card-body"><span class="chip green">CFO / PROFIT</span><div class="metric-num">1.24×</div><h3 data-editable>2025 经营 CF / 净利</h3><p data-editable>近 5 年依次为 1.24、2.57、1.75、1.42、1.78，全部高于 1。</p><div class="spec-list"><div class="spec"><span>负值年份</span><strong>0 / 5</strong></div><div class="spec"><span>判定</span><strong>PASS</strong></div></div></div></article>
+            <article class="card shadow reveal d3"><div class="card-strip" style="background:var(--blue)"></div><div class="card-body"><span class="chip blue">CASH COLLECTION</span><div class="metric-num">0.963</div><h3 data-editable>含税调整收现比</h3><p data-editable>2024 年为 1.002；连续两年均高于 0.9 通过线。</p><div class="spec-list"><div class="spec"><span>2025</span><strong>0.963</strong></div><div class="spec"><span>2024</span><strong>1.002</strong></div></div></div></article>
+            <article class="card shadow reveal d4"><div class="card-strip" style="background:var(--orange)"></div><div class="card-body"><span class="chip orange">FREE CASH FLOW</span><div class="metric-num">49.84</div><h3 data-editable>亿元 FCFF</h3><p data-editable>2025 年净利增长 36.82%，自由现金流仍为正；近 10 年仅 1 年出现“净利增且 FCF 负”。</p><div class="spec-list"><div class="spec"><span>净利同比</span><strong>+36.82%</strong></div><div class="spec"><span>判定</span><strong>PASS</strong></div></div></div></article>
+          </div>
+        </div>
+        <div class="source-note">PASS / Rules 2.2 · 2.3 · 4.1 · 4.2 · 4.5</div><div class="page-number">10 / 14</div>
+      </section>
+
+      <!-- === 11 / OPERATING QUALITY === -->
+      <section class="slide" aria-label="经营质量">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>经营面 / <em>没有失真扩张</em></h2><span class="eyebrow">OPERATING QUALITY</span></header>
+          <div class="compare-grid">
+            <div class="bar-panel reveal-left d2">
+              <div class="bar-row"><span class="bar-label">伊利毛利率</span><div class="bar-track"><div class="bar-fill" style="width:86.4%"></div></div><span class="bar-value">34.576%</span></div>
+              <div class="bar-row"><span class="bar-label">同行中位数</span><div class="bar-track"><div class="bar-fill" style="width:60.7%"></div></div><span class="bar-value">24.264%</span></div>
+              <div class="divider"></div>
+              <div class="bar-row"><span class="bar-label">费用率</span><div class="bar-track"><div class="bar-fill" style="width:55.2%;background:var(--orange)"></div></div><span class="bar-value">22.095%</span></div>
+              <div class="bar-row"><span class="bar-label">近3年均值</span><div class="bar-track"><div class="bar-fill" style="width:55.4%;background:var(--yellow)"></div></div><span class="bar-value">22.142%</span></div>
+            </div>
+            <div class="catalogue-grid" style="grid-template-columns:1fr 1fr;gap:24px">
+              <article class="card reveal d2"><div class="card-strip" style="background:var(--pink)"></div><div class="card-body"><span class="chip pink">MARGIN</span><div class="metric-num">+0.697pp</div><h3 data-editable>毛利率同比</h3><p data-editable>相对同行高 10.312pp，但未超过 15pp 异常阈值。</p></div></article>
+              <article class="card reveal d3"><div class="card-strip" style="background:var(--green)"></div><div class="card-body"><span class="chip green">INVENTORY</span><div class="metric-num">7.015×</div><h3 data-editable>存货周转率</h3><p data-editable>同比 +6.92%，未出现“周转下降 + 毛利上升”组合。</p></div></article>
+              <article class="card reveal d4"><div class="card-strip" style="background:var(--blue)"></div><div class="card-body"><span class="chip blue">FREIGHT</span><div class="metric-num">+0.26%</div><h3 data-editable>装卸运输费</h3><p data-editable>营收同比 +0.21%，运费增速约为营收增速的 126%。</p></div></article>
+              <article class="card reveal d5"><div class="card-strip" style="background:var(--orange)"></div><div class="card-body"><span class="chip orange">OTHER REV.</span><div class="metric-num">0.943%</div><h3 data-editable>其他业务收入占比</h3><p data-editable>上年 1.103%，同比下降 0.159pp。</p></div></article>
+            </div>
+          </div>
+        </div>
+        <div class="source-note">PASS / Rules 1.1 · 1.3 · 1.4 · 1.5 · 3.2</div><div class="page-number">11 / 14</div>
+      </section>
+
+      <!-- === 12 / NON-FINANCIAL SIGNALS === -->
+      <section class="slide" aria-label="非财务信号">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>非财务面 / <em>未见硬伤</em></h2><span class="eyebrow">GOVERNANCE &amp; CONCENTRATION</span></header>
+          <div class="ledger reveal d2">
+            <div class="ledger-row header" style="grid-template-columns:120px 1.1fr 2fr 140px"><span>RULE</span><span>检查项</span><span>关键证据</span><span style="text-align:right">VERDICT</span></div>
+            <div class="ledger-row" style="grid-template-columns:120px 1.1fr 2fr 140px"><span class="layer-no" style="font-size:42px">5.2</span><span class="layer-name">大股东</span><span class="body-copy" data-editable>呼和浩特投资：2025 年末及 2026Q1 均为 8.51%</span><i class="chip green ledger-status">PASS</i></div>
+            <div class="ledger-row" style="grid-template-columns:120px 1.1fr 2fr 140px"><span class="layer-no" style="font-size:42px">5.3</span><span class="layer-name">财务负责人</span><span class="body-copy" data-editable>2026-04-28 到龄退休并正常接任；非频繁更换</span><i class="chip green ledger-status">PASS</i></div>
+            <div class="ledger-row" style="grid-template-columns:120px 1.1fr 2fr 140px"><span class="layer-no" style="font-size:42px">5.4</span><span class="layer-name">独立董事</span><span class="body-copy" data-editable>2025 年 4 名均在任；2026 年为正常届满换届</span><i class="chip green ledger-status">PASS</i></div>
+            <div class="ledger-row" style="grid-template-columns:120px 1.1fr 2fr 140px"><span class="layer-no" style="font-size:42px">5.5</span><span class="layer-name">客户 / 供应商</span><span class="body-copy" data-editable>前五客户 8.15%；前五供应商 40.00%；无单一占比 &gt;50%</span><i class="chip green ledger-status">PASS</i></div>
+            <div class="ledger-row" style="grid-template-columns:120px 1.1fr 2fr 140px"><span class="layer-no" style="font-size:42px">5.9</span><span class="layer-name">监管处罚</span><span class="body-copy" data-editable>年报全文未见公司层面立案、警示函或行政处罚命中</span><i class="chip green ledger-status">PASS</i></div>
+            <div class="ledger-row" style="grid-template-columns:120px 1.1fr 2fr 140px"><span class="layer-no" style="font-size:42px">6.2</span><span class="layer-name">研发资本化</span><span class="body-copy" data-editable>研发投入 9.15 亿元，全部费用化；资本化比例 0%</span><i class="chip green ledger-status">PASS</i></div>
+          </div>
+        </div>
+        <div class="source-note">PDF / 董监高表 · 客户供应商披露 · 研发投入表 · 全文关键词</div><div class="page-number">12 / 14</div>
+      </section>
+
+      <!-- === 13 / MANUAL CHECK === -->
+      <section class="slide" aria-label="需人工验证">
+        <div class="frame">
+          <header class="topbar reveal d1"><h2 data-editable>人工验证 / <em>只剩一项</em></h2><span class="eyebrow">OPEN ITEM</span></header>
+          <div class="manual-body">
+            <div class="reveal-left d2"><div class="manual-num">01</div><div class="stamp" style="margin-top:34px">RULE 3.5 / SKIP</div></div>
+            <article class="manual-card reveal d3"><span class="chip blue">BAD-DEBT BENCHMARK</span><h3 style="margin-top:28px" data-editable>坏账计提 vs 同行</h3><p class="body-lead" style="margin-top:24px" data-editable>年报可算出：2025 年应收账款坏账损失 0.740 亿元，相当于净应收的 2.48%。</p><div class="divider" style="margin:28px 0"></div><div class="checkrow"><span class="checkbox checked">×</span><span data-editable>公司自身数据完整，可计算当期计提强度</span></div><div class="checkrow" style="margin-top:18px"><span class="checkbox"></span><span data-editable>同行接口只有应收周转率中位数 13.588 次，没有同口径坏账计提率</span></div><div class="checkrow" style="margin-top:18px"><span class="checkbox"></span><span data-editable>因此不能把周转率与计提率混比，保留 SKIP 比强行判定更严谨</span></div><div class="spec-list"><div class="spec"><span>下一步</span><strong>提取乳制品同行应收坏账准备附注</strong></div></div></article>
+          </div>
+        </div>
+        <div class="source-note">原则 / 数据维度不一致时，不用代理指标强行给结论</div><div class="page-number">13 / 14</div>
+      </section>
+
+      <!-- === 14 / CLOSING === -->
+      <section class="slide closing" aria-label="结论与方法论">
+        <div class="ribbons reveal d4" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="petals reveal-scale d3" aria-hidden="true"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i></div>
+        <div class="closing-content">
+          <div class="reveal-left d1"><span class="eyebrow">FINAL TAKEAWAY</span><h2 class="closing-title" data-editable>中风险，<em>但现金底盘未坏。</em></h2><p class="body-lead" style="margin-top:30px;max-width:950px" data-editable>重点跟踪利润表三联信号、减值占利和核心利润桥接；审计变更与投资现金流强度作为次级观察项。</p></div>
+          <aside class="closing-box reveal-scale d2"><span class="chip ink">WATCHLIST</span><div class="spec-list"><div class="spec"><span>01</span><strong>渠道结算与应收变化</strong></div><div class="spec"><span>02</span><strong>存货 / 商誉后续减值</strong></div><div class="spec"><span>03</span><strong>投资现金流回报</strong></div><div class="spec"><span>04</span><strong>新审计机构连续性</strong></div><div class="spec"><span>05</span><strong>同行坏账计提率</strong></div></div><p class="tiny" style="margin-top:26px" data-editable>数据：Tushare 10 个独立年度 + 2025 年报 PDF · 同行样本 20 家</p><div class="stamp" style="margin-top:26px">NOT INVESTMENT ADVICE</div></aside>
+        </div>
+        <div class="source-note">方法论 / 唐朝《手把手教你读财报》 · 有疑则查，不以信号代替结论</div><div class="page-number">14 / 14</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- === OUTSIDE-STAGE NAVIGATION AND EDITING CHROME === -->
+  <nav class="deck-controls" aria-label="演示控制">
+    <span id="controlCount">01 / 14</span>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+    <span>← → / SPACE / E</span>
+  </nav>
+  <div class="edit-hotzone" aria-hidden="true"></div>
+  <button class="edit-toggle" id="editToggle" type="button" aria-label="切换编辑模式" title="编辑模式（E）">✎</button>
+  <div class="edit-status">EDIT MODE · CTRL+S 下载副本</div>
+
+  <script>
+    /* === FIXED-STAGE PRESENTATION CONTROLLER === */
+    class SlidePresentation {
+      constructor() {
+        this.slides = [...document.querySelectorAll('.slide')];
+        this.stage = document.getElementById('deckStage');
+        this.current = 0;
+        this.wheelLocked = false;
+        this.touchStartX = 0;
+        this.touchStartY = 0;
+        this.scaleStage();
+        this.bindNavigation();
+        this.show(0);
+        window.addEventListener('resize', () => this.scaleStage());
+      }
+      scaleStage() {
+        const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        const x = (window.innerWidth - 1920 * factor) / 2;
+        const y = (window.innerHeight - 1080 * factor) / 2;
+        this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+      }
+      show(index) {
+        this.current = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+          const isCurrent = i === this.current;
+          slide.classList.toggle('active', isCurrent);
+          slide.classList.toggle('visible', isCurrent);
+          slide.setAttribute('aria-hidden', String(!isCurrent));
+        });
+        const count = `${String(this.current + 1).padStart(2, '0')} / ${String(this.slides.length).padStart(2, '0')}`;
+        document.getElementById('controlCount').textContent = count;
+        document.getElementById('progressFill').style.width = `${((this.current + 1) / this.slides.length) * 100}%`;
+        history.replaceState(null, '', `#${this.current + 1}`);
+      }
+      next() { this.show(this.current + 1); }
+      prev() { this.show(this.current - 1); }
+      bindNavigation() {
+        document.addEventListener('keydown', (event) => {
+          if (event.target.getAttribute('contenteditable') === 'true') return;
+          if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(event.key)) { event.preventDefault(); this.next(); }
+          if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) { event.preventDefault(); this.prev(); }
+          if (event.key === 'Home') { event.preventDefault(); this.show(0); }
+          if (event.key === 'End') { event.preventDefault(); this.show(this.slides.length - 1); }
+        });
+        document.addEventListener('wheel', (event) => {
+          if (this.wheelLocked || Math.abs(event.deltaY) < 18) return;
+          this.wheelLocked = true;
+          event.deltaY > 0 ? this.next() : this.prev();
+          setTimeout(() => { this.wheelLocked = false; }, 520);
+        }, { passive: true });
+        document.addEventListener('touchstart', (event) => {
+          const touch = event.changedTouches[0];
+          this.touchStartX = touch.clientX;
+          this.touchStartY = touch.clientY;
+        }, { passive: true });
+        document.addEventListener('touchend', (event) => {
+          const touch = event.changedTouches[0];
+          const dx = touch.clientX - this.touchStartX;
+          const dy = touch.clientY - this.touchStartY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.next() : this.prev();
+        }, { passive: true });
+      }
+    }
+
+    /* === INLINE EDITOR WITH LOCAL AUTOSAVE AND HTML DOWNLOAD === */
+    class InlineEditor {
+      constructor() {
+        this.isActive = false;
+        this.nodes = [...document.querySelectorAll('[data-editable]')];
+        this.storageKey = 'yili-minesweeper-sakura-chroma-v1';
+        this.restore();
+        this.nodes.forEach((node, index) => node.addEventListener('input', () => this.persist(index, node.innerHTML)));
+      }
+      toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        this.nodes.forEach(node => node.setAttribute('contenteditable', String(this.isActive)));
+      }
+      state() { try { return JSON.parse(localStorage.getItem(this.storageKey) || '{}'); } catch { return {}; } }
+      persist(index, value) { const data = this.state(); data[index] = value; localStorage.setItem(this.storageKey, JSON.stringify(data)); }
+      restore() { const data = this.state(); this.nodes.forEach((node, index) => { if (data[index] !== undefined) node.innerHTML = data[index]; }); }
+      download() {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable]').forEach(node => node.removeAttribute('contenteditable'));
+        clone.querySelector('body').classList.remove('editing');
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = '伊利股份-财报排雷-Sakura-Chroma-edited.html';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+    }
+
+    /* === INITIALIZATION AND EDIT-HOTZONE INTERACTIONS === */
+    const deck = new SlidePresentation();
+    const editor = new InlineEditor();
+    const hotzone = document.querySelector('.edit-hotzone');
+    const editToggle = document.getElementById('editToggle');
+    let hideTimeout = null;
+    hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+    hotzone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+    editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+    editToggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+    hotzone.addEventListener('click', () => editor.toggleEditMode());
+    editToggle.addEventListener('click', () => editor.toggleEditMode());
+    document.addEventListener('keydown', (event) => {
+      if ((event.key === 'e' || event.key === 'E') && event.target.getAttribute('contenteditable') !== 'true') editor.toggleEditMode();
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); editor.download(); }
+    });
+  </script>
+</body>
+</html>
